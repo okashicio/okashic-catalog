@@ -29,6 +29,7 @@ jobs:
         with:
           repository: okashicio/okashic
           path: okashic
+          token: ${{ secrets.OKASHIC_VALIDATOR_TOKEN }}
           persist-credentials: false
 
       - name: Prepare base sites snapshot for risk-flag diff
