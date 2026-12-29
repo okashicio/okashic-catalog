@@ -1,0 +1,10 @@
+Dual-licensed under either of:
+
+- Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0)
+- MIT License (https://opensource.org/licenses/MIT)
+
+at your option.
+
+This dual license applies to tooling, workflow definitions, and schema files in
+this repository (everything outside `sites/**`). Site data under `sites/**` is
+licensed under CC BY 4.0 (see LICENSE-DATA).

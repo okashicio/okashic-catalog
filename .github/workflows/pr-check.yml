@@ -1,0 +1,71 @@
+name: Validate Site Catalog
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: catalog-validate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout catalog head
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          path: catalog
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Checkout okashicio/okashic validator source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: okashicio/okashic
+          path: okashic
+          persist-credentials: false
+
+      - name: Prepare base sites snapshot for risk-flag diff
+        if: github.event_name == 'pull_request'
+        working-directory: catalog
+        run: |
+          mkdir -p ../base-sites
+          if git rev-parse --verify "origin/${{ github.base_ref }}:sites" >/dev/null 2>&1; then
+            git archive "origin/${{ github.base_ref }}" sites | tar -x -C ../base-sites
+          fi
+
+      - name: Ensure pinned Rust toolchain
+        working-directory: okashic
+        run: |
+          sh .github/ensure-rust.sh
+          rustup show
+
+      - name: Build okashic-catalog-validate
+        working-directory: okashic
+        env:
+          OKASHIC_BUILD_STAMP: "off"
+        run: cargo build --release -p okashic-cli --bin okashic-catalog-validate
+
+      - name: Validate site definitions and emit reviewer risk flags
+        run: |
+          BASE_ARG=""
+          if [ -d base-sites/sites ]; then
+            BASE_ARG="--base base-sites/sites"
+          fi
+          set +e
+          ./okashic/target/release/okashic-catalog-validate \
+            --mode git \
+            --format markdown \
+            $BASE_ARG \
+            catalog/sites > validator-summary.md
+          RC=$?
+          set -e
+          cat validator-summary.md
+          cat validator-summary.md >> "$GITHUB_STEP_SUMMARY"
+          exit "$RC"

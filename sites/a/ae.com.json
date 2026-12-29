@@ -1,0 +1,60 @@
+{
+  "id": "ae.com",
+  "version": 0,
+  "name": "American Eagle",
+  "category": "shopping",
+  "domains": {
+    "primary": ["ae.com"],
+    "shared": ["aerie.com"]
+  },
+  "auth": {
+    "methods": ["password"],
+    "signInUrl": "https://www.ae.com/us/en/myaccount"
+  },
+  "guides": [
+    {
+      "schema": 2,
+      "site": "ae.com",
+      "domains": ["ae.com"],
+      "purpose": "general",
+      "runtime": {
+        "humanCheck": { "expected": "always" },
+        "preferRealBrowserOnChallenge": true
+      },
+      "actions": {
+        "sign_in": {
+          "title": "Sign in",
+          "category": "auth",
+          "risk": { "level": "sign_in" },
+          "satisfiedIf": ["session_signed_in"],
+          "steps": [
+            { "op": "navigate", "path": "/us/en/myaccount" }
+          ],
+          "success": [
+            { "url_path_matches": "/us/en/myaccount" }
+          ]
+        },
+        "orders.list": {
+          "title": "View purchase history",
+          "category": "read",
+          "risk": { "level": "read" },
+          "dependsOn": ["sign_in"],
+          "steps": [
+            { "op": "navigate", "path": "/us/en/myaccount/purchase-history" },
+            { "op": "extract", "fields": ["orders"] }
+          ]
+        },
+        "rewards.summary": {
+          "title": "View rewards summary",
+          "category": "read",
+          "risk": { "level": "read" },
+          "dependsOn": ["sign_in"],
+          "steps": [
+            { "op": "navigate", "path": "/us/en/myaccount/real-rewards/account-summary" },
+            { "op": "extract", "fields": ["points"] }
+          ]
+        }
+      }
+    }
+  ]
+}
